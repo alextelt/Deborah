@@ -9,6 +9,7 @@
 //    images : plusieurs images : ["images/a.jpg", "images/b.jpg"]
 //    lien   : un lien (une chanson, une vidéo…) — facultatif
 //    lienTexte : le texte du bouton du lien — facultatif
+//    devinette : { question, reponse: "AAAA-MM-JJ", bravo, images } — une date à deviner (plus tôt / plus tard)
 //    revele / reveleBouton : un texte caché derrière un bouton — facultatif
 //
 //  Une case laissée vide affiche un petit message par défaut.
@@ -28,8 +29,14 @@ const JOURS = {
   },
   2:  {
     titre: "Toi et moi",
-    texte: "Deux photos, deux années différentes.\nLe même sourire, la même complicité… et toujours mes grimaces. 😜\n\nJ'ai hâte de remplir l'album avec toutes les prochaines.",
-    images: ["images/jour2-a.jpg", "images/jour2-b.jpg"],
+    texte: "Une photo de nous…",
+    image: "images/jour2-a.jpg",
+    devinette: {
+      question: "Pour débloquer la suivante : à quelle date a été prise cette photo ?",
+      reponse: "2021-08-09",
+      bravo: "Bravo ! Le 9 août 2021. Ta récompense : la même complicité, une autre année… et toujours mes grimaces. 😜",
+      images: ["images/jour2-b.jpg"],
+    },
   },
   3:  {
     titre: "Ce que j'aime chez nous",

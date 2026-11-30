@@ -69,6 +69,13 @@
   .btn2{display:block;margin-top:14px;background:none;border:1px dashed var(--brique);color:var(--brique);padding:9px 16px;border-radius:999px;font:inherit;font-weight:600;cursor:pointer}
   .carte .revele{margin-top:16px;padding:16px;background:#efe3cf;border-radius:12px;animation:apparait .5s}
   @keyframes apparait{from{opacity:0;transform:translateY(-6px)}}
+  .devine{margin-top:18px;padding:16px;border:1px solid #d9c9ad;border-radius:12px}
+  .devine .dq{font-weight:600;margin-bottom:10px}
+  .devine .dl{display:flex;gap:8px;flex-wrap:wrap}
+  .devine input{flex:1;min-width:150px;padding:9px 10px;border:1px solid #bfae90;border-radius:8px;font:inherit;background:#fff}
+  .devine button{background:var(--brique);color:#fff;border:none;border-radius:8px;padding:9px 16px;font:inherit;font-weight:600;cursor:pointer}
+  .devine .dr{margin-top:10px;font-weight:600;min-height:1.4em;color:var(--sapin)}
+  #mDevPrix img{width:100%;border-radius:12px;margin-top:16px;display:block;animation:apparait .6s}
   .fermer{position:absolute;top:12px;right:14px;background:none;border:none;font-size:1.6rem;cursor:pointer;color:#777}
   @media (max-width:640px){.grille{grid-template-columns:repeat(4,1fr);gap:10px}.num{font-size:1.9rem}}
   footer{position:relative;z-index:1;text-align:center;padding:0 0 32px;opacity:.5;font-size:.85rem}
@@ -91,6 +98,12 @@
     <p id="mTexte"></p>
     <img id="mImg" alt="" hidden>
     <a class="btn" id="mLien" target="_blank" rel="noopener" hidden></a>
+    <div class="devine" id="mDev" hidden>
+      <p class="dq" id="mDevQ"></p>
+      <div class="dl"><input type="date" id="mDevIn"><button id="mDevOk">Valider</button></div>
+      <p class="dr" id="mDevR"></p>
+    </div>
+    <div id="mDevPrix" hidden></div>
     <button class="btn2" id="mRevBtn" hidden></button>
     <p class="revele" id="mRev" hidden></p>
   </div>
@@ -167,6 +180,34 @@
     } else { img.hidden = true; img.removeAttribute("src"); }
     const a = document.getElementById("mLien");
     if (c.lien){ a.href = c.lien; a.textContent = c.lienTexte || "Ouvrir"; a.hidden = false; } else a.hidden = true;
+    const dv = document.getElementById("mDev"), prix = document.getElementById("mDevPrix");
+    prix.innerHTML = ""; prix.hidden = true;
+    if (c.devinette){
+      const d = c.devinette, cle = "avent-devine-"+ANNEE+"-"+j;
+      let essais = 0;
+      const gagne = (n)=>{
+        dv.hidden = true; prix.hidden = false;
+        if (d.bravo) { const p=document.createElement("p"); p.style.marginTop="16px"; p.textContent = d.bravo + (n ? " (trouvé en "+n+" essai"+(n>1?"s":"")+")" : ""); prix.appendChild(p); }
+        (d.images||[]).forEach(u=>{ const e=document.createElement("img"); e.src=u; e.alt=""; prix.appendChild(e); });
+      };
+      let deja = null; try { deja = localStorage.getItem(cle); } catch(e){}
+      if (deja) gagne(+deja);
+      else {
+        dv.hidden = false;
+        document.getElementById("mDevQ").textContent = d.question;
+        const inp = document.getElementById("mDevIn"), r = document.getElementById("mDevR");
+        inp.value = ""; r.textContent = "";
+        const ok = ()=>{
+          if (!inp.value){ r.textContent = "Choisis une date 😉"; return; }
+          essais++;
+          if (inp.value < d.reponse) r.textContent = "Plus tard ⏩";
+          else if (inp.value > d.reponse) r.textContent = "Plus tôt ⏪";
+          else { try { localStorage.setItem(cle, essais); } catch(e){} gagne(essais); }
+        };
+        document.getElementById("mDevOk").onclick = ok;
+        inp.onkeydown = e=>{ if(e.key==="Enter") ok(); };
+      }
+    } else dv.hidden = true;
     const rb = document.getElementById("mRevBtn"), rv = document.getElementById("mRev");
     rv.hidden = true;
     if (c.revele){ rv.textContent = c.revele; rb.textContent = c.reveleBouton || "Lire la suite"; rb.hidden = false;
