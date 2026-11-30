@@ -34,7 +34,7 @@ const JOURS = {
     devinette: {
       question: "Pour débloquer la suivante : à quelle date a été prise cette photo ?",
       reponse: "2021-08-09",
-      bravo: "Bravo ! Le 9 août 2021. Ta récompense : la même complicité, une autre année… et toujours mes grimaces. 😜",
+      bravo: "Trop forte, t'as gagné le droit de voir notre plus belle grimace. Vivement qu'on passe nos prochaines vacances avec des grimaces à trois ! Depuis le temps qu'on en rêve, on compte bien en profiter. ❤️",
       images: ["images/jour2-b.jpg"],
     },
   },
