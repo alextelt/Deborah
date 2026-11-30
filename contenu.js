@@ -16,9 +16,17 @@
 const ANNEE = 2026;
 
 const JOURS = {
-  1:  { titre: "Jour 1", texte: "Premier jour ✨ (à remplir)" },
+  1:  {
+    titre: "Ma fille d'avril",
+    texte: "Pour ouvrir ce calendrier, une chanson de Voulzy.\n\nAvant que tu lèves un sourcil : quand il dit que c'est une fille « difficile », ce n'est pas un reproche. C'est l'histoire d'une fille qui ne se livre pas au premier venu, qui ne donne pas son cœur comme ça, et qu'il faut mériter.\n\nToutes les autres se laissent séduire au fil des saisons… elle, non. Et c'est justement pour ça qu'il est fou d'elle.\n\nMoi, j'ai eu la chance de la conquérir, ma fille d'avril. Et cette année encore, on passera Noël serrés l'un contre l'autre. ❤️",
+    lien: "https://open.spotify.com/search/la%20fille%20d'avril%20laurent%20voulzy",
+    lienTexte: "Écouter sur Spotify",
+  },
   2:  { titre: "", texte: "" },
-  3:  { titre: "", texte: "" },
+  3:  {
+    titre: "Ce que j'aime chez nous",
+    texte: "J'aime qu'on aime les mêmes choses : les jeux de société, les animés, les films, les restos, les grands jeux et les JDR, et les soirées jeux avec les copains.\n\nJ'aime qu'on ait les mêmes idées sur l'avenir : en politique, sur l'éducation et sur l'écologie.\n\nEt j'aime le merveilleux enfant qu'on a réussi à avoir ensemble. Il est quand même incroyablement BG, notre Dimitri ! 😍",
+  },
   4:  { titre: "", texte: "" },
   5:  { titre: "", texte: "" },
   6:  { titre: "", texte: "" },
