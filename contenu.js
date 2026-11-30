@@ -21,7 +21,7 @@ const JOURS = {
   1:  {
     titre: "Une chanson",
     texte: "Pour ouvrir ce calendrier, une chanson.",
-    lien: "https://open.spotify.com/search/la%20fille%20d'avril%20laurent%20voulzy",
+    lien: "https://open.spotify.com/track/280lHsl3Llvtz3Lv2YX430",
     lienTexte: "Écouter",
     reveleBouton: "Tu ne comprends pas pourquoi cette musique ?",
     revele: "Avant que tu lèves un sourcil : quand il dit que c'est une fille « difficile », ce n'est pas un reproche. C'est l'histoire d'une fille qui ne se livre pas au premier venu, qui ne donne pas son cœur comme ça, et qu'il faut mériter. (Après, j'ai une méthode bien à moi 😉)\n\nToutes les autres se laissent séduire au fil des saisons… elle, non. Et c'est justement pour ça qu'il est fou d'elle.\n\nMoi, j'adorais cette musique avant de rencontrer cette fille d'avril. Et cette année encore, nous restons fous l'un de l'autre. ❤️",
