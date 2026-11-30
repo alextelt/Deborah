@@ -66,6 +66,9 @@
   .carte p{line-height:1.6;white-space:pre-line;font-size:1.05rem}
   .carte img{width:100%;border-radius:12px;margin-top:16px;display:block}
   .carte .btn{display:inline-block;margin-top:18px;background:var(--sapin);color:var(--creme);padding:10px 20px;border-radius:999px;text-decoration:none;font-weight:600}
+  .btn2{display:block;margin-top:14px;background:none;border:1px dashed var(--brique);color:var(--brique);padding:9px 16px;border-radius:999px;font:inherit;font-weight:600;cursor:pointer}
+  .carte .revele{margin-top:16px;padding:16px;background:#efe3cf;border-radius:12px;animation:apparait .5s}
+  @keyframes apparait{from{opacity:0;transform:translateY(-6px)}}
   .fermer{position:absolute;top:12px;right:14px;background:none;border:none;font-size:1.6rem;cursor:pointer;color:#777}
   @media (max-width:640px){.grille{grid-template-columns:repeat(4,1fr);gap:10px}.num{font-size:1.9rem}}
   footer{position:relative;z-index:1;text-align:center;padding:0 0 32px;opacity:.5;font-size:.85rem}
@@ -88,6 +91,8 @@
     <p id="mTexte"></p>
     <img id="mImg" alt="" hidden>
     <a class="btn" id="mLien" target="_blank" rel="noopener" hidden></a>
+    <button class="btn2" id="mRevBtn" hidden></button>
+    <p class="revele" id="mRev" hidden></p>
   </div>
 </div>
 
@@ -162,6 +167,11 @@
     } else { img.hidden = true; img.removeAttribute("src"); }
     const a = document.getElementById("mLien");
     if (c.lien){ a.href = c.lien; a.textContent = c.lienTexte || "Ouvrir"; a.hidden = false; } else a.hidden = true;
+    const rb = document.getElementById("mRevBtn"), rv = document.getElementById("mRev");
+    rv.hidden = true;
+    if (c.revele){ rv.textContent = c.revele; rb.textContent = c.reveleBouton || "Lire la suite"; rb.hidden = false;
+      rb.onclick = ()=>{ rv.hidden = false; rb.hidden = true; }; }
+    else rb.hidden = true;
     voile.classList.add("visible");
     document.getElementById("fermer").focus();
   }

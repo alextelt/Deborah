@@ -9,6 +9,7 @@
 //    images : plusieurs images : ["images/a.jpg", "images/b.jpg"]
 //    lien   : un lien (une chanson, une vidéo…) — facultatif
 //    lienTexte : le texte du bouton du lien — facultatif
+//    revele / reveleBouton : un texte caché derrière un bouton — facultatif
 //
 //  Une case laissée vide affiche un petit message par défaut.
 //  Les cases s'ouvrent automatiquement à partir de minuit (heure de Paris).
@@ -19,9 +20,11 @@ const ANNEE = 2026;
 const JOURS = {
   1:  {
     titre: "Ma fille d'avril",
-    texte: "Pour ouvrir ce calendrier, une chanson de Voulzy.\n\nAvant que tu lèves un sourcil : quand il dit que c'est une fille « difficile », ce n'est pas un reproche. C'est l'histoire d'une fille qui ne se livre pas au premier venu, qui ne donne pas son cœur comme ça, et qu'il faut mériter.\n\nToutes les autres se laissent séduire au fil des saisons… elle, non. Et c'est justement pour ça qu'il est fou d'elle.\n\nMoi, j'ai eu la chance de la conquérir, ma fille d'avril. Et cette année encore, on passera Noël serrés l'un contre l'autre. ❤️",
+    texte: "Pour ouvrir ce calendrier, une chanson de Voulzy.",
     lien: "https://open.spotify.com/search/la%20fille%20d'avril%20laurent%20voulzy",
     lienTexte: "Écouter sur Spotify",
+    reveleBouton: "Tu ne comprends pas pourquoi cette musique ?",
+    revele: "Avant que tu lèves un sourcil : quand il dit que c'est une fille « difficile », ce n'est pas un reproche. C'est l'histoire d'une fille qui ne se livre pas au premier venu, qui ne donne pas son cœur comme ça, et qu'il faut mériter. (Après, j'ai une méthode bien à moi 😉)\n\nToutes les autres se laissent séduire au fil des saisons… elle, non. Et c'est justement pour ça qu'il est fou d'elle.\n\nMoi, j'adorais cette musique avant de rencontrer cette fille d'avril. Et cette année encore, nous restons fous l'un de l'autre. ❤️",
   },
   2:  {
     titre: "Toi et moi",
