@@ -6,6 +6,7 @@
 //    texte  : le message (tu peux faire des retours à la ligne avec \n)
 //    image  : une image (mets le fichier dans le dossier "images/"
 //             et écris par ex. "images/jour1.jpg") — facultatif
+//    images : plusieurs images : ["images/a.jpg", "images/b.jpg"]
 //    lien   : un lien (une chanson, une vidéo…) — facultatif
 //    lienTexte : le texte du bouton du lien — facultatif
 //
@@ -22,7 +23,11 @@ const JOURS = {
     lien: "https://open.spotify.com/search/la%20fille%20d'avril%20laurent%20voulzy",
     lienTexte: "Écouter sur Spotify",
   },
-  2:  { titre: "", texte: "" },
+  2:  {
+    titre: "Toi et moi",
+    texte: "Deux photos, deux années différentes.\nLe même sourire, la même complicité… et toujours mes grimaces. 😜\n\nJ'ai hâte de remplir l'album avec toutes les prochaines.",
+    images: ["images/jour2-a.jpg", "images/jour2-b.jpg"],
+  },
   3:  {
     titre: "Ce que j'aime chez nous",
     texte: "J'aime qu'on aime les mêmes choses : les jeux de société, les animés, les films, les restos, les grands jeux et les JDR, et les soirées jeux avec les copains.\n\nJ'aime qu'on ait les mêmes idées sur l'avenir : en politique, sur l'éducation et sur l'écologie.\n\nEt j'aime le merveilleux enfant qu'on a réussi à avoir ensemble. Il est quand même incroyablement BG, notre Dimitri ! 😍",

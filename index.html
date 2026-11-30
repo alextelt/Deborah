@@ -155,7 +155,11 @@
     document.getElementById("mTitre").textContent = c.titre || "Jour "+j;
     document.getElementById("mTexte").textContent = c.texte || "Une petite surprise t'attend… demande-moi 😉";
     const img = document.getElementById("mImg");
-    if (c.image){ img.src = c.image; img.hidden = false; } else { img.hidden = true; img.removeAttribute("src"); }
+    document.querySelectorAll(".carte img.extra").forEach(e=>e.remove());
+    const imgs = c.images || (c.image ? [c.image] : []);
+    if (imgs.length){ img.src = imgs[0]; img.hidden = false;
+      imgs.slice(1).forEach(u=>{ const e=document.createElement("img"); e.className="extra"; e.src=u; e.alt=""; img.after(e); });
+    } else { img.hidden = true; img.removeAttribute("src"); }
     const a = document.getElementById("mLien");
     if (c.lien){ a.href = c.lien; a.textContent = c.lienTexte || "Ouvrir"; a.hidden = false; } else a.hidden = true;
     voile.classList.add("visible");
