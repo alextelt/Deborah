@@ -74,6 +74,7 @@
   .devine .dl{display:flex;gap:8px;flex-wrap:wrap}
   .devine input{flex:1;min-width:150px;padding:9px 10px;border:1px solid #bfae90;border-radius:8px;font:inherit;background:#fff}
   .devine button{background:var(--brique);color:#fff;border:none;border-radius:8px;padding:9px 16px;font:inherit;font-weight:600;cursor:pointer}
+  .devine .di{margin-top:8px;font-style:italic;color:#6b5a44;white-space:pre-line}
   .devine .dr{margin-top:10px;font-weight:600;min-height:1.4em;color:var(--sapin)}
   #mDevPrix img{width:100%;border-radius:12px;margin-top:16px;display:block;animation:apparait .6s}
   .fermer{position:absolute;top:12px;right:14px;background:none;border:none;font-size:1.6rem;cursor:pointer;color:#777}
@@ -101,6 +102,7 @@
     <div class="devine" id="mDev" hidden>
       <p class="dq" id="mDevQ"></p>
       <div class="dl"><input type="date" id="mDevIn"><button id="mDevOk">Valider</button></div>
+      <p class="di" id="mDevI"></p>
       <p class="dr" id="mDevR"></p>
     </div>
     <div id="mDevPrix" hidden></div>
@@ -195,14 +197,27 @@
       else {
         dv.hidden = false;
         document.getElementById("mDevQ").textContent = d.question;
-        const inp = document.getElementById("mDevIn"), r = document.getElementById("mDevR");
-        inp.value = ""; r.textContent = "";
+        const inp = document.getElementById("mDevIn"), r = document.getElementById("mDevR"), ind = document.getElementById("mDevI");
+        const texte = d.type === "texte";
+        inp.type = texte ? "text" : "date"; inp.placeholder = texte ? "Ta réponse…" : "";
+        inp.value = ""; r.textContent = ""; ind.textContent = "";
+        const norm = x => x.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim();
         const ok = ()=>{
-          if (!inp.value){ r.textContent = "Choisis une date 😉"; return; }
+          if (!inp.value.trim()){ r.textContent = texte ? "Écris une réponse 😉" : "Choisis une date 😉"; return; }
           essais++;
-          if (inp.value < d.reponse) r.textContent = "Plus tard ⏩";
-          else if (inp.value > d.reponse) r.textContent = "Plus tôt ⏪";
-          else { try { localStorage.setItem(cle, essais); } catch(e){} gagne(essais); }
+          if (texte){
+            const v = norm(inp.value);
+            if ((d.reponses||[]).some(a => v.includes(norm(a)))){ try { localStorage.setItem(cle, essais); } catch(e){} gagne(essais); return; }
+            const p = (d.presque||[]).find(a => v.includes(norm(a)));
+            r.textContent = p ? "Presque ! Tu brûles 🔥" : (d.rates||["Non…","Raté !","Toujours pas 😏","Nope !"])[(essais-1) % (d.rates||[1,2,3,4]).length];
+            const n = (d.indices||[]).filter(x => essais >= x.apres);
+            ind.textContent = n.length ? n.map(x => "Indice : " + x.texte).join("\n") : "";
+          } else {
+            if (inp.value < d.reponse) r.textContent = "Plus tard ⏩";
+            else if (inp.value > d.reponse) r.textContent = "Plus tôt ⏪";
+            else { try { localStorage.setItem(cle, essais); } catch(e){} gagne(essais); }
+          }
+          if (texte) inp.select();
         };
         document.getElementById("mDevOk").onclick = ok;
         inp.onkeydown = e=>{ if(e.key==="Enter") ok(); };

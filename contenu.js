@@ -43,7 +43,22 @@ const JOURS = {
     texte: "J'aime qu'on aime les mêmes choses : les jeux de société, les animés, les films, les restos, les grands jeux et les JDR, et les soirées jeux avec les copains.\n\nJ'aime qu'on ait les mêmes idées sur l'avenir : en politique, sur l'éducation et sur l'écologie.\n\nEt j'aime le merveilleux enfant qu'on a réussi à avoir ensemble. Il est quand même incroyablement BG, notre Dimitri ! 😍",
   },
   4:  { titre: "", texte: "" },
-  5:  { titre: "", texte: "" },
+  5:  {
+    titre: "Énigme",
+    texte: "Aujourd'hui, ton cadeau se mérite. Trouve ce que c'est.",
+    devinette: {
+      type: "texte",
+      question: "Je suis né d'une graine amère, au pays des dieux à plumes ; on m'a d'abord bu épicé, avant qu'on ne me fige.\nOn me range en rangs bien sages, on me brise en morceaux, et c'est pour ça qu'on m'aime.\nJ'ai une robe de papier sous une armure d'argent.\nJe fonds pour toi, mais je préfère l'ombre au soleil.\nQue suis-je ?",
+      reponses: ["chocolat"],
+      presque: ["cacao", "praline", "bonbon", "friandise", "sucrerie", "barre", "fève", "feve"],
+      indices: [
+        { apres: 3, texte: "Les Aztèques me buvaient bien avant Noël." },
+        { apres: 5, texte: "On me croque carré par carré." },
+        { apres: 7, texte: "Noir, au lait ou blanc… choisis ton camp." },
+      ],
+      bravo: "Bravo ! Ton cadeau du jour : une tablette de chocolat. 🍫 Viens la réclamer !",
+    },
+  },
   6:  { titre: "", texte: "" },
   7:  { titre: "", texte: "" },
   8:  { titre: "", texte: "" },
