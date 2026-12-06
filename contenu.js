@@ -10,6 +10,7 @@
 //    lien   : un lien (une chanson, une vidéo…) — facultatif
 //    lienTexte : le texte du bouton du lien — facultatif
 //    devinette : { question, reponse: "AAAA-MM-JJ", bravo, images } — une date à deviner (plus tôt / plus tard)
+//    taquin : { consigne, bravo, image } — un puzzle à glisser (image facultative)
 //    revele / reveleBouton : un texte caché derrière un bouton — facultatif
 //
 //  Une case laissée vide affiche un petit message par défaut.
@@ -60,7 +61,14 @@ const JOURS = {
     },
   },
   6:  { titre: "", texte: "" },
-  7:  { titre: "", texte: "" },
+  7:  {
+    titre: "Taquin",
+    texte: "Ton cadeau du jour est en morceaux… Remets l'image en place pour le découvrir !",
+    taquin: {
+      consigne: "Touche une case à côté du trou pour la faire glisser.",
+      bravo: "Bravo ! 🎉 Tu as gagné des cœurs en chocolat… viens les chercher ! ❤️",
+    },
+  },
   8:  { titre: "", texte: "" },
   9:  { titre: "", texte: "" },
   10: { titre: "", texte: "" },

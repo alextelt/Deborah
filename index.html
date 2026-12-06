@@ -77,6 +77,11 @@
   .devine .di{margin-top:8px;font-style:italic;color:#6b5a44;white-space:pre-line}
   .devine .dr{margin-top:10px;font-weight:600;min-height:1.4em;color:var(--sapin)}
   #mDevPrix img{width:100%;border-radius:12px;margin-top:16px;display:block;animation:apparait .6s}
+  .taquin{margin-top:18px}
+  .plateau{position:relative;width:100%;max-width:330px;aspect-ratio:1;margin:0 auto;background:#d9c9ad;border-radius:12px;overflow:hidden;touch-action:manipulation}
+  .tuile{position:absolute;width:calc(100%/3);height:calc(100%/3);transition:left .18s,top .18s;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(255,255,255,.5);background-size:300% 300%}
+  .plateau.fini .tuile{box-shadow:none;cursor:default}
+  .tinfo{text-align:center;margin-top:10px;font-weight:600;color:var(--sapin);white-space:pre-line}
   .fermer{position:absolute;top:12px;right:14px;background:none;border:none;font-size:1.6rem;cursor:pointer;color:#777}
   @media (max-width:640px){.grille{grid-template-columns:repeat(4,1fr);gap:10px}.num{font-size:1.9rem}}
   footer{position:relative;z-index:1;text-align:center;padding:0 0 32px;opacity:.5;font-size:.85rem}
@@ -106,6 +111,7 @@
       <p class="dr" id="mDevR"></p>
     </div>
     <div id="mDevPrix" hidden></div>
+    <div class="taquin" id="mTaq" hidden><div class="plateau" id="mTaqP"></div><p class="tinfo" id="mTaqI"></p></div>
     <button class="btn2" id="mRevBtn" hidden></button>
     <p class="revele" id="mRev" hidden></p>
   </div>
@@ -223,6 +229,9 @@
         inp.onkeydown = e=>{ if(e.key==="Enter") ok(); };
       }
     } else dv.hidden = true;
+    const tq = document.getElementById("mTaq");
+    tq.hidden = !c.taquin;
+    if (c.taquin) taquin(c.taquin, j);
     const rb = document.getElementById("mRevBtn"), rv = document.getElementById("mRev");
     rv.hidden = true;
     if (c.revele){ rv.textContent = c.revele; rb.textContent = c.reveleBouton || "Lire la suite"; rb.hidden = false;
@@ -230,6 +239,46 @@
     else rb.hidden = true;
     voile.classList.add("visible");
     document.getElementById("fermer").focus();
+  }
+  function imageCoeur(){
+    const cv = document.createElement("canvas"); cv.width = cv.height = 600; const x = cv.getContext("2d");
+    x.fillStyle = "#f3e6cf"; x.fillRect(0,0,600,600);
+    x.fillStyle = "#e7d3b0"; for(let i=0;i<40;i++){ x.beginPath(); x.arc((i*137)%600,(i*251)%600,6,0,7); x.fill(); }
+    const coeur = (cx,cy,t,col)=>{ x.save(); x.translate(cx,cy); x.scale(t,t); x.beginPath();
+      x.moveTo(0,30); x.bezierCurveTo(0,0,-50,0,-50,30); x.bezierCurveTo(-50,60,-20,80,0,100); x.bezierCurveTo(20,80,50,60,50,30); x.bezierCurveTo(50,0,0,0,0,30);
+      x.fillStyle = col; x.fill(); x.restore(); };
+    const g = x.createLinearGradient(150,100,450,450); g.addColorStop(0,"#7a4a2a"); g.addColorStop(1,"#3b2012");
+    coeur(300,120,4.2,g);
+    x.globalAlpha=.22; coeur(235,185,1.2,"#fff"); x.globalAlpha=1;
+    coeur(80,40,.8,"#a8442f"); coeur(520,470,.8,"#a8442f"); coeur(80,470,.6,"#5a3520"); coeur(520,40,.6,"#5a3520");
+    return cv.toDataURL("image/jpeg",.9);
+  }
+  function taquin(t, j){
+    const P = document.getElementById("mTaqP"), I = document.getElementById("mTaqI");
+    P.innerHTML = ""; P.classList.remove("fini");
+    const img = t.image || imageCoeur(), cle = "avent-taquin-"+ANNEE+"-"+j;
+    let pos = [0,1,2,3,4,5,6,7,8]; // pos[case] = tuile ; 8 = vide
+    let coups = 0, fini = false;
+    try { fini = !!localStorage.getItem(cle); } catch(e){}
+    const voisins = k => [k-3,k+3, k%3?k-1:-1, k%3<2?k+1:-1].filter(v=>v>=0&&v<9);
+    if (!fini){ let v = 8, prev=-1; for(let i=0;i<120;i++){ const ns = voisins(v).filter(n=>n!==prev); const n = ns[Math.floor(Math.random()*ns.length)]; [pos[v],pos[n]]=[pos[n],pos[v]]; prev=v; v=n; }
+      if (pos.every((p,i)=>p===i)) [pos[0],pos[1],pos[3],pos[4]] = [pos[3],pos[0],pos[4],pos[1]]; }
+    const tuiles = [];
+    for(let k=0;k<9;k++){ const d=document.createElement("div"); d.className="tuile";
+      d.style.backgroundImage = "url("+img+")"; d.style.backgroundPosition = (k%3*50)+"% "+(Math.floor(k/3)*50)+"%";
+      if (k===8) d.style.visibility = fini ? "visible" : "hidden";
+      d.onclick = ()=>bouge(k); P.appendChild(d); tuiles[k]=d; }
+    const place = ()=>pos.forEach((tl,c)=>{ tuiles[tl].style.left=(c%3*100/3)+"%"; tuiles[tl].style.top=(Math.floor(c/3)*100/3)+"%"; });
+    const gagne = ()=>{ fini = true; P.classList.add("fini"); tuiles[8].style.visibility="visible"; I.textContent = t.bravo || "Bravo !"; };
+    function bouge(tl){
+      if (fini) return;
+      const c = pos.indexOf(tl), v = pos.indexOf(8);
+      if (!voisins(v).includes(c)) return;
+      [pos[c],pos[v]]=[pos[v],pos[c]]; coups++; place();
+      I.textContent = coups + " coup" + (coups>1?"s":"");
+      if (pos.every((p,i)=>p===i)){ try{localStorage.setItem(cle,coups);}catch(e){} setTimeout(gagne,250); }
+    }
+    if (fini){ pos=[0,1,2,3,4,5,6,7,8]; place(); gagne(); } else { place(); I.textContent = t.consigne || "Touche une case à côté du trou pour la faire glisser."; }
   }
   const fermer = ()=>voile.classList.remove("visible");
   document.getElementById("fermer").onclick = fermer;
