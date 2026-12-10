@@ -140,10 +140,10 @@ const JOURS = {
     titre: "Attrape les cœurs ❤️",
     texte: "Il pleut des cœurs ! Attrape-les avec le panier… mais attention aux biberons : chacun te fait perdre 2 cœurs.",
     attrape: {
-      but: 20,
+      but: 100,
       vies: 3,
-      consigne: "Glisse ton doigt pour bouger le panier. 3 biberons et c'est perdu !",
-      bravo: "Bravo, 20 cœurs ! 🎉\n(cadeau à définir)",
+      consigne: "Objectif : 100 cœurs ! Glisse ton doigt pour bouger le panier. 3 biberons et c'est perdu !",
+      bravo: "Bravo, 100 cœurs ! 🎉\n\nTon cadeau : je te prépare des pâtes à l'ail ! Aïe Aïe Aïe ! 🧄🍝",
     },
   },
   17: { titre: "", texte: "" },
