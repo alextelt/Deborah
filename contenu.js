@@ -75,7 +75,10 @@ const JOURS = {
     titre: "Bon pour un film de Noël 🎬",
     texte: "Aujourd'hui, c'est toi qui choisis !\n\nCe bon te donne le droit de choisir LE film de Noël de ton choix, même le plus niais, même celui que j'ai déjà vu dix fois.\n\nJe le regarde avec toi, sous le plaid, sans râler. Promis. 🎄",
   },
-  11: { titre: "", texte: "" },
+  11: {
+    titre: "Un puzzle en 9 pièces 🧩",
+    texte: "Voici la première pièce d'un puzzle.\n\nD'ici Noël, tu en recevras 9 en tout, glissées dans certaines cases. Garde l'œil ouvert…\nL'image complète ne se dévoilera que le 24. 🎄",
+  },
   12: { titre: "", texte: "" },
   13: { titre: "", texte: "" },
   14: { titre: "", texte: "" },
@@ -99,3 +102,18 @@ const JOURS = {
 //    lien: "https://www.youtube.com/watch?v=...",
 //    lienTexte: "Écouter",
 //  },
+
+// ============================================================
+//  PUZZLE — jour : [position 0-8, image de la pièce]
+// ============================================================
+const PUZZLE = {
+  11: [0, "p/8b1503e9c4da.jpg"],
+  13: [8, "p/26d9bbe4bf8a.jpg"],
+  15: [2, "p/d212f7c3bee1.jpg"],
+  17: [6, "p/879ff22cdd86.jpg"],
+  19: [3, "p/80ac80f91798.jpg"],
+  20: [5, "p/768b7bcac3c8.jpg"],
+  22: [7, "p/e0ac987e670c.jpg"],
+  23: [4, "p/4f8bbefa1147.jpg"],
+  24: [1, "p/ca0cd6700e0e.jpg"],
+};
