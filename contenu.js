@@ -117,7 +117,7 @@ const JOURS = {
             "Twigo, c'est un méchant.",
             "Il y en a un qui a une confiance aveugle en lui.",
             "C'est aussi un animé avec un de nos couples préférés.",
-            "Débo, sèche tes larmes : c'est le moment parfait… ⏱️",
+            "Débo, séchons nos larmes : c'est le moment parfait… ⏱️",
           ],
         },
       ],
