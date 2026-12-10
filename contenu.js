@@ -136,7 +136,16 @@ const JOURS = {
     },
   },
   15: { titre: "", texte: "" },
-  16: { titre: "", texte: "" },
+  16: {
+    titre: "Attrape les cœurs ❤️",
+    texte: "Il pleut des cœurs ! Attrape-les avec le panier… mais attention aux biberons : chacun te fait perdre 2 cœurs.",
+    attrape: {
+      but: 20,
+      vies: 3,
+      consigne: "Glisse ton doigt pour bouger le panier. 3 biberons et c'est perdu !",
+      bravo: "Bravo, 20 cœurs ! 🎉\n(cadeau à définir)",
+    },
+  },
   17: { titre: "", texte: "" },
   18: { titre: "", texte: "" },
   19: { titre: "", texte: "" },

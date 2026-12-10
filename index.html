@@ -99,6 +99,11 @@
   .fmsg{position:absolute;left:0;right:0;bottom:10px;text-align:center;font-weight:600;color:var(--brique);pointer-events:none}
   .fres{margin-top:14px;font-weight:600;color:var(--sapin);white-space:pre-line}
   .fuite.gagne .fzone{display:none}
+  .attrape{margin-top:18px}
+  .azone{position:relative;border-radius:12px;overflow:hidden;background:linear-gradient(#1f3a2e,#13201b);touch-action:none;user-select:none;-webkit-user-select:none}
+  .azone canvas{display:block;width:100%;height:380px}
+  .ago{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--or);color:var(--nuit);border:none;border-radius:999px;padding:12px 26px;font:inherit;font-weight:700;font-size:1.1rem;cursor:pointer}
+  .ares{margin-top:12px;font-weight:600;color:var(--sapin);white-space:pre-line;text-align:center}
   .puzzle{margin-top:18px}
   .pgrille{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;max-width:330px;margin:0 auto;background:#d9c9ad;padding:3px;border-radius:12px}
   .pgrille.complet{gap:0;padding:0;background:none;border-radius:12px;overflow:hidden;box-shadow:0 6px 24px rgba(0,0,0,.25)}
@@ -147,6 +152,10 @@
       <ul class="btrouve" id="mBtT"></ul>
     </div>
     <div class="fuite" id="mFu" hidden><div class="fzone" id="mFuZ"><button class="fbtn" id="mFuB"></button><p class="fmsg" id="mFuM"></p></div><p class="fres" id="mFuR"></p></div>
+    <div class="attrape" id="mAt" hidden>
+      <div class="azone"><canvas id="mAtC"></canvas><button class="ago" id="mAtGo">Jouer ▶</button></div>
+      <p class="ares" id="mAtR"></p>
+    </div>
     <div class="puzzle" id="mPuz" hidden><div class="pgrille" id="mPuzG"></div><p class="pinfo" id="mPuzI"></p></div>
     <button class="btn2" id="mRevBtn" hidden></button>
     <p class="revele" id="mRev" hidden></p>
@@ -266,6 +275,10 @@
         inp.onkeydown = e=>{ if(e.key==="Enter") ok(); };
       }
     } else dv.hidden = true;
+    const at = document.getElementById("mAt");
+    if (window.stopAttrape) window.stopAttrape();
+    at.hidden = !c.attrape;
+    if (c.attrape) attrape(c.attrape, j);
     const fu = document.getElementById("mFu");
     fu.hidden = !c.fuyant;
     if (c.fuyant) fuyant(c.fuyant, j);
@@ -293,6 +306,62 @@
     let p = Array.from({length:n+1},(_,i)=>i);
     for (let i=1;i<=m;i++){ const q=[i]; for(let k=1;k<=n;k++) q[k]=Math.min(p[k]+1,q[k-1]+1,p[k-1]+(a[i-1]===b[k-1]?0:1)); p=q; }
     return p[n] <= Math.floor(n/6);
+  }
+  function attrape(a, j){
+    const cv = document.getElementById("mAtC"), go = document.getElementById("mAtGo"), R = document.getElementById("mAtR");
+    const cle = "avent-attrape-"+ANNEE+"-"+j, but = a.but || 20;
+    const ctx = cv.getContext("2d");
+    let W, H, panier, objets, score, vies, t0, anim = null, enCours = false, secousse = 0, msg = "", msgT = 0;
+    const taille = ()=>{ const r = cv.getBoundingClientRect(); const d = devicePixelRatio || 1;
+      W = r.width; H = r.height; cv.width = W*d; cv.height = H*d; ctx.setTransform(d,0,0,d,0,0); };
+    const dessin = ()=>{
+      ctx.clearRect(0,0,W,H);
+      ctx.save(); if (secousse > 0) ctx.translate((Math.random()-.5)*10, 0);
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      objets.forEach(o=>{ ctx.font = o.t+"px serif"; ctx.fillText(o.e, o.x, o.y); });
+      ctx.font = "46px serif"; ctx.fillText("🧺", panier.x, H-34);
+      ctx.restore();
+      ctx.fillStyle = "#f3d99a"; ctx.font = "600 16px 'DM Sans',sans-serif"; ctx.textAlign = "left";
+      ctx.fillText("❤️ " + score + " / " + but, 12, 20);
+      if (a.vies){ ctx.textAlign = "right"; ctx.fillText("Vies : " + "★".repeat(Math.max(0,vies)), W-12, 20); }
+      if (msgT > 0){ ctx.textAlign = "center"; ctx.font = "700 22px 'DM Sans',sans-serif"; ctx.fillStyle = "rgba(243,217,154,"+Math.min(1,msgT/20)+")"; ctx.fillText(msg, W/2, H/2-40); }
+    };
+    const fin = gagne => {
+      enCours = false; cancelAnimationFrame(anim);
+      if (gagne){ R.textContent = a.bravo || "Bravo !"; go.hidden = true; try{localStorage.setItem(cle,"1");}catch(e){} }
+      else { R.textContent = a.perdu || "Oups, trop de biberons ! Réessaie 😉"; go.textContent = "Rejouer ↻"; go.hidden = false; }
+    };
+    const boucle = now => {
+      const t = (now - t0)/1000, vit = 1 + Math.min(score/but, 1)*1.4;
+      if (Math.random() < 0.035*vit) {
+        const mechant = Math.random() < (a.piege ?? 0.3);
+        objets.push({ e: mechant ? (a.piegeEmoji || "🍼") : (a.emoji || "❤️"), bon: !mechant, x: 20 + Math.random()*(W-40), y: -20, v: (2 + Math.random()*1.6)*vit, t: 30 });
+      }
+      objets.forEach(o => o.y += o.v);
+      objets = objets.filter(o => {
+        if (o.y > H-60 && o.y < H-10 && Math.abs(o.x - panier.x) < 36){
+          if (o.bon){ score++; } else { score = Math.max(0, score - (a.malus ?? 2)); vies--; secousse = 12; msg = a.cri || "Beurk, un biberon ! 🍼"; msgT = 50; }
+          return false;
+        }
+        return o.y < H + 30;
+      });
+      if (secousse > 0) secousse--; if (msgT > 0) msgT--;
+      dessin();
+      if (score >= but) return fin(true);
+      if (a.vies && vies <= 0) return fin(false);
+      anim = requestAnimationFrame(boucle);
+    };
+    const bouge = x => { const r = cv.getBoundingClientRect(); panier.x = Math.max(25, Math.min(W-25, x - r.left)); if (!enCours) dessin(); };
+    cv.onpointerdown = e => { e.preventDefault(); bouge(e.clientX); };
+    cv.onpointermove = e => { if (e.pointerType === "mouse" || e.buttons || e.pointerType === "touch") bouge(e.clientX); };
+    window.onkeydown = e => { if (!enCours) return; if (e.key==="ArrowLeft") panier.x = Math.max(25, panier.x-30); if (e.key==="ArrowRight") panier.x = Math.min(W-25, panier.x+30); };
+    const init = ()=>{ taille(); panier = {x: W/2}; objets = []; score = 0; vies = a.vies || 3; secousse = 0; msgT = 0; dessin(); };
+    go.onclick = ()=>{ init(); go.hidden = true; R.textContent = ""; enCours = true; t0 = performance.now(); anim = requestAnimationFrame(boucle); };
+    window.stopAttrape = ()=>{ enCours = false; cancelAnimationFrame(anim); };
+    let deja = false; try { deja = !!localStorage.getItem(cle); } catch(e){}
+    requestAnimationFrame(()=>{ init();
+      if (deja){ go.hidden = true; R.textContent = a.bravo || "Bravo !"; }
+      else { go.hidden = false; go.textContent = "Jouer ▶"; R.textContent = a.consigne || ""; } });
   }
   function fuyant(f, j){
     const box = document.getElementById("mFu"), Z = document.getElementById("mFuZ"), B = document.getElementById("mFuB"),
@@ -410,7 +479,7 @@
     b.hidden = n === 0; b.textContent = "🧩 Mon puzzle (" + n + "/9)";
   }
   document.getElementById("monPuzzle").onclick = ()=>{
-    ["mImg","mLien","mDev","mDevPrix","mTaq","mBt","mFu","mRevBtn","mRev"].forEach(id=>document.getElementById(id).hidden=true);
+    ["mImg","mLien","mDev","mDevPrix","mTaq","mBt","mFu","mAt","mRevBtn","mRev"].forEach(id=>document.getElementById(id).hidden=true);
     document.querySelectorAll(".carte img.extra").forEach(e=>e.remove());
     document.getElementById("mJour").textContent = "";
     document.getElementById("mTitre").textContent = "Mon puzzle";
@@ -459,7 +528,7 @@
     }
     if (fini){ pos=[0,1,2,3,4,5,6,7,8]; place(); gagne(); } else { place(); I.textContent = t.consigne || "Touche une case à côté du trou pour la faire glisser."; }
   }
-  const fermer = ()=>voile.classList.remove("visible");
+  const fermer = ()=>{ voile.classList.remove("visible"); if (window.stopAttrape) window.stopAttrape(); };
   document.getElementById("fermer").onclick = fermer;
   voile.addEventListener("click",e=>{ if(e.target===voile) fermer(); });
   document.addEventListener("keydown",e=>{ if(e.key==="Escape") fermer(); });
