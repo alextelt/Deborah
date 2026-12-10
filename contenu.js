@@ -132,7 +132,7 @@ const JOURS = {
       bouton: "Ouvre ton cadeau 🎁",
       essais: 20,
       fausses: [7, 14],
-      bravo: "Bravo, tu m'as eu ! 🎉\n(cadeau à définir)",
+      bravo: "Bravo, tu m'as eu ! 🎉\n\nTon cadeau : un massage des épaules. 💆‍♀️\nAprès tous ces efforts, tu l'as bien mérité !",
     },
   },
   15: { titre: "", texte: "" },
