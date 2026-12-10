@@ -107,13 +107,13 @@ const JOURS = {
 //  PUZZLE — jour : [position 0-8, image de la pièce]
 // ============================================================
 const PUZZLE = {
-  11: [0, "p/8b1503e9c4da.jpg"],
-  13: [8, "p/26d9bbe4bf8a.jpg"],
-  15: [2, "p/d212f7c3bee1.jpg"],
-  17: [6, "p/879ff22cdd86.jpg"],
-  19: [3, "p/80ac80f91798.jpg"],
-  20: [5, "p/768b7bcac3c8.jpg"],
-  22: [7, "p/e0ac987e670c.jpg"],
-  23: [4, "p/4f8bbefa1147.jpg"],
-  24: [1, "p/ca0cd6700e0e.jpg"],
+  11: [0, "p/58b7551147f7.jpg"],
+  13: [8, "p/e193e407c11a.jpg"],
+  15: [2, "p/6934f754a648.jpg"],
+  17: [6, "p/658cbe450c98.jpg"],
+  19: [3, "p/38e1cba5f452.jpg"],
+  20: [5, "p/664bbfd548a2.jpg"],
+  22: [7, "p/3d58dab3e893.jpg"],
+  23: [1, "p/06ce65100159.jpg"],
+  24: [4, "p/4114b5b71ec3.jpg"],
 };
