@@ -125,7 +125,15 @@ const JOURS = {
     },
   },
   13: { titre: "", texte: "" },
-  14: { titre: "", texte: "" },
+  14: {
+    titre: "Attrape-moi si tu peux 😏",
+    texte: "Ton cadeau du jour est derrière ce bouton. Il suffit de cliquer dessus… facile, non ?",
+    fuyant: {
+      bouton: "Ouvre ton cadeau 🎁",
+      essais: 10,
+      bravo: "Bravo, tu m'as eu ! 🎉\n(cadeau à définir)",
+    },
+  },
   15: { titre: "", texte: "" },
   16: { titre: "", texte: "" },
   17: { titre: "", texte: "" },

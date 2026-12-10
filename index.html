@@ -93,6 +93,12 @@
   .blind .btrouve li{margin-top:6px;color:var(--sapin)}
   .blind .btrouve a{color:var(--brique)}
   .blind.fini .dl,.blind.fini .bind,.blind.fini .bnum{display:none}
+  .fuite{margin-top:18px}
+  .fzone{position:relative;height:300px;border:1px dashed #cdb994;border-radius:12px;overflow:hidden;background:#f1e6d3;touch-action:none;user-select:none;-webkit-user-select:none}
+  .fbtn{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--brique);color:#fff;border:none;border-radius:999px;padding:12px 20px;font:inherit;font-weight:700;white-space:nowrap;cursor:pointer;transition:left .22s cubic-bezier(.3,1.5,.6,1),top .22s cubic-bezier(.3,1.5,.6,1),font-size .2s,padding .2s;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+  .fmsg{position:absolute;left:0;right:0;bottom:10px;text-align:center;font-weight:600;color:var(--brique);pointer-events:none}
+  .fres{margin-top:14px;font-weight:600;color:var(--sapin);white-space:pre-line}
+  .fuite.gagne .fzone{display:none}
   .puzzle{margin-top:18px}
   .pgrille{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;max-width:330px;margin:0 auto;background:#d9c9ad;padding:3px;border-radius:12px}
   .pgrille.complet{gap:0;padding:0;background:none;border-radius:12px;overflow:hidden;box-shadow:0 6px 24px rgba(0,0,0,.25)}
@@ -140,6 +146,7 @@
       <p class="dr" id="mBtR"></p>
       <ul class="btrouve" id="mBtT"></ul>
     </div>
+    <div class="fuite" id="mFu" hidden><div class="fzone" id="mFuZ"><button class="fbtn" id="mFuB"></button><p class="fmsg" id="mFuM"></p></div><p class="fres" id="mFuR"></p></div>
     <div class="puzzle" id="mPuz" hidden><div class="pgrille" id="mPuzG"></div><p class="pinfo" id="mPuzI"></p></div>
     <button class="btn2" id="mRevBtn" hidden></button>
     <p class="revele" id="mRev" hidden></p>
@@ -259,6 +266,9 @@
         inp.onkeydown = e=>{ if(e.key==="Enter") ok(); };
       }
     } else dv.hidden = true;
+    const fu = document.getElementById("mFu");
+    fu.hidden = !c.fuyant;
+    if (c.fuyant) fuyant(c.fuyant, j);
     const bt = document.getElementById("mBt");
     bt.hidden = !c.blindtest;
     if (c.blindtest) blindtest(c.blindtest, j);
@@ -283,6 +293,42 @@
     let p = Array.from({length:n+1},(_,i)=>i);
     for (let i=1;i<=m;i++){ const q=[i]; for(let k=1;k<=n;k++) q[k]=Math.min(p[k]+1,q[k-1]+1,p[k-1]+(a[i-1]===b[k-1]?0:1)); p=q; }
     return p[n] <= Math.floor(n/6);
+  }
+  function fuyant(f, j){
+    const box = document.getElementById("mFu"), Z = document.getElementById("mFuZ"), B = document.getElementById("mFuB"),
+          M = document.getElementById("mFuM"), R = document.getElementById("mFuR"), cle = "avent-fuyant-"+ANNEE+"-"+j;
+    const piques = f.piques || ["Raté !","Trop lente 😜","Presque…","Hop, pas là !","Tu y crois encore ?","Nan nan nan","Allez, encore un effort","Je suis trop rapide 💨","Ok… tu chauffes","Bon, d'accord…"];
+    const max = f.essais || 10;
+    let essais = 0, pret = false;
+    box.classList.remove("gagne"); R.textContent = ""; M.textContent = "";
+    B.textContent = f.bouton || "Ouvre ton cadeau 🎁";
+    B.style.left = "50%"; B.style.top = "50%"; B.style.fontSize = ""; B.style.padding = "";
+    const gagne = ()=>{ box.classList.add("gagne"); R.textContent = f.bravo || "Bravo !"; try{localStorage.setItem(cle,"1");}catch(e){} };
+    let deja = false; try { deja = !!localStorage.getItem(cle); } catch(e){}
+    if (deja){ gagne(); return; }
+    const fuit = ()=>{
+      const zw = Z.clientWidth, zh = Z.clientHeight, bw = B.offsetWidth, bh = B.offsetHeight;
+      const curX = parseFloat(B.style.left)/100*zw || zw/2, curY = parseFloat(B.style.top)/100*zh || zh/2;
+      let x, y, n = 0;
+      do { x = bw/2 + 6 + Math.random()*(zw - bw - 12); y = bh/2 + 6 + Math.random()*(zh - bh - 40); n++; }
+      while (Math.hypot(x-curX, y-curY) < Math.min(zw,zh)*0.4 && n < 30);
+      B.style.left = (x/zw*100)+"%"; B.style.top = (y/zh*100)+"%";
+      const k = Math.max(0.7, 1 - essais*0.03); B.style.fontSize = k+"em";
+      M.textContent = piques[Math.min(essais, piques.length) - 1] || piques[piques.length-1];
+    };
+    const tente = e => {
+      if (essais >= max) return; // il se laisse attraper
+      e.preventDefault(); essais++; fuit();
+      if (essais >= max){ M.textContent = f.abandon || "Bon ok… je me rends 🏳️"; B.style.fontSize = "1.1em"; setTimeout(()=>pret = true, 450); }
+    };
+    B.onpointerdown = tente;
+    Z.onpointermove = e => {
+      if (e.pointerType !== "mouse" || essais >= max) return;
+      const r = B.getBoundingClientRect();
+      const dx = e.clientX - (r.left + r.width/2), dy = e.clientY - (r.top + r.height/2);
+      if (Math.hypot(dx, dy) < Math.max(r.width, r.height)/2 + 25) tente(e);
+    };
+    B.onclick = e => { if (pret) gagne(); else e.preventDefault(); };
   }
   function blindtest(b, j){
     const box = document.getElementById("mBt"), N = document.getElementById("mBtN"), I = document.getElementById("mBtI"),
@@ -351,7 +397,7 @@
     b.hidden = n === 0; b.textContent = "🧩 Mon puzzle (" + n + "/9)";
   }
   document.getElementById("monPuzzle").onclick = ()=>{
-    ["mImg","mLien","mDev","mDevPrix","mTaq","mBt","mRevBtn","mRev"].forEach(id=>document.getElementById(id).hidden=true);
+    ["mImg","mLien","mDev","mDevPrix","mTaq","mBt","mFu","mRevBtn","mRev"].forEach(id=>document.getElementById(id).hidden=true);
     document.querySelectorAll(".carte img.extra").forEach(e=>e.remove());
     document.getElementById("mJour").textContent = "";
     document.getElementById("mTitre").textContent = "Mon puzzle";
