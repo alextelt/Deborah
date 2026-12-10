@@ -108,6 +108,18 @@ const JOURS = {
             "THIS IS THE LAST…",
           ],
         },
+        {
+          nom: "Perfect Time — Hiroyuki Sawano",
+          reponses: ["Perfect Time", "Hiroyuki Sawano", "Sawano"],
+          lien: "",
+          indices: [
+            "Trop facile à deviner, on en a parlé il y a peu de temps.",
+            "Twigo, c'est un méchant.",
+            "Il y en a un qui a une confiance aveugle en lui.",
+            "C'est aussi un animé avec un de nos couples préférés.",
+            "Débo, sèche tes larmes : c'est le moment parfait… ⏱️",
+          ],
+        },
       ],
       bravo: "🎉 Tu as tout trouvé ! Tu gagnes : un lavage de biberons offert. Valable dès ce soir. 🍼",
     },
