@@ -79,7 +79,27 @@ const JOURS = {
     titre: "Un puzzle en 9 pièces 🧩",
     texte: "Voici la première pièce d'un puzzle.\n\nD'ici Noël, tu en recevras 9 en tout, glissées dans certaines cases. Garde l'œil ouvert…\nL'image complète ne se dévoilera que le 24. 🎄",
   },
-  12: { titre: "", texte: "" },
+  12: {
+    titre: "Blind test 🎧",
+    texte: "Trois chansons à deviner. Trouve le titre ou l'artiste pour passer à la suivante.\nChaque mauvaise réponse te donne un indice de plus. Trouve les trois pour gagner un cadeau…",
+    blindtest: {
+      chansons: [
+        {
+          nom: "I Really Want to Stay at Your House — Rosa Walton",
+          reponses: ["I really want to stay at your house", "stay at your house", "Rosa Walton"],
+          lien: "",
+          indices: [
+            "Une chanson douce-amère sur quelqu'un qui n'a qu'une envie : ne jamais repartir de chez l'autre.",
+            "On l'a découverte dans un anime sorti sur Netflix en 2022.",
+            "Cet anime se passe dans une ville futuriste, tirée d'un jeu vidéo : Night City.",
+            "La chanteuse fait aussi partie du duo britannique Let's Eat Grandma.",
+            "L'anime s'appelle Cyberpunk: Edgerunners… et la chanson accompagne l'histoire de David et Lucy.",
+          ],
+        },
+      ],
+      bravo: "🎉 Tu as tout trouvé ! Tu gagnes : un lavage de biberons offert. Valable dès ce soir. 🍼",
+    },
+  },
   13: { titre: "", texte: "" },
   14: { titre: "", texte: "" },
   15: { titre: "", texte: "" },

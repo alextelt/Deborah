@@ -82,6 +82,17 @@
   .tuile{position:absolute;width:calc(100%/3);height:calc(100%/3);transition:left .18s,top .18s;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(255,255,255,.5);background-size:300% 300%}
   .plateau.fini .tuile{box-shadow:none;cursor:default}
   .tinfo{text-align:center;margin-top:10px;font-weight:600;color:var(--sapin);white-space:pre-line}
+  .blind{margin-top:18px;padding:16px;border:1px solid #d9c9ad;border-radius:12px}
+  .blind .bnum{font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:var(--brique);font-weight:600;margin-bottom:8px}
+  .blind ul{list-style:none;margin:0 0 12px}
+  .blind .bind li{padding:8px 12px;margin-bottom:6px;background:#efe3cf;border-radius:8px;animation:apparait .4s}
+  .blind .dl{display:flex;gap:8px;flex-wrap:wrap}
+  .blind input{flex:1;min-width:150px;padding:9px 10px;border:1px solid #bfae90;border-radius:8px;font:inherit;background:#fff}
+  .blind button{background:var(--brique);color:#fff;border:none;border-radius:8px;padding:9px 16px;font:inherit;font-weight:600;cursor:pointer}
+  .blind .dr{margin-top:10px;font-weight:600;min-height:1.4em;color:var(--sapin)}
+  .blind .btrouve li{margin-top:6px;color:var(--sapin)}
+  .blind .btrouve a{color:var(--brique)}
+  .blind.fini .dl,.blind.fini .bind,.blind.fini .bnum{display:none}
   .puzzle{margin-top:18px}
   .pgrille{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;max-width:330px;margin:0 auto;background:#d9c9ad;padding:3px;border-radius:12px}
   .pgrille.complet{gap:0;padding:0;background:none;border-radius:12px;overflow:hidden;box-shadow:0 6px 24px rgba(0,0,0,.25)}
@@ -122,6 +133,13 @@
     </div>
     <div id="mDevPrix" hidden></div>
     <div class="taquin" id="mTaq" hidden><div class="plateau" id="mTaqP"></div><p class="tinfo" id="mTaqI"></p></div>
+    <div class="blind" id="mBt" hidden>
+      <p class="bnum" id="mBtN"></p>
+      <ul class="bind" id="mBtI"></ul>
+      <div class="dl"><input type="text" id="mBtIn" placeholder="Titre ou artiste…"><button id="mBtOk">Valider</button></div>
+      <p class="dr" id="mBtR"></p>
+      <ul class="btrouve" id="mBtT"></ul>
+    </div>
     <div class="puzzle" id="mPuz" hidden><div class="pgrille" id="mPuzG"></div><p class="pinfo" id="mPuzI"></p></div>
     <button class="btn2" id="mRevBtn" hidden></button>
     <p class="revele" id="mRev" hidden></p>
@@ -241,6 +259,9 @@
         inp.onkeydown = e=>{ if(e.key==="Enter") ok(); };
       }
     } else dv.hidden = true;
+    const bt = document.getElementById("mBt");
+    bt.hidden = !c.blindtest;
+    if (c.blindtest) blindtest(c.blindtest, j);
     const pz = document.getElementById("mPuz");
     pz.hidden = !(typeof PUZZLE!=="undefined" && PUZZLE[j]);
     if (!pz.hidden) dessinePuzzle(j);
@@ -254,6 +275,54 @@
     else rb.hidden = true;
     voile.classList.add("visible");
     document.getElementById("fermer").focus();
+  }
+  const normTxt = x => x.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim();
+  function proche(a, b){ // tolère ~1 faute pour 6 lettres
+    if (a.includes(b)) return true;
+    const m = a.length, n = b.length; if (Math.abs(m-n) > 3) return false;
+    let p = Array.from({length:n+1},(_,i)=>i);
+    for (let i=1;i<=m;i++){ const q=[i]; for(let k=1;k<=n;k++) q[k]=Math.min(p[k]+1,q[k-1]+1,p[k-1]+(a[i-1]===b[k-1]?0:1)); p=q; }
+    return p[n] <= Math.floor(n/6);
+  }
+  function blindtest(b, j){
+    const box = document.getElementById("mBt"), N = document.getElementById("mBtN"), I = document.getElementById("mBtI"),
+          inp = document.getElementById("mBtIn"), R = document.getElementById("mBtR"), T = document.getElementById("mBtT");
+    const cle = "avent-blind-"+ANNEE+"-"+j;
+    let etat = {n:0, vus:1}; try { etat = JSON.parse(localStorage.getItem(cle)) || etat; } catch(e){}
+    const sauve = ()=>{ try{ localStorage.setItem(cle, JSON.stringify(etat)); }catch(e){} };
+    box.classList.remove("fini"); R.textContent = ""; inp.value = "";
+    const rendu = ()=>{
+      T.innerHTML = "";
+      b.chansons.slice(0, etat.n).forEach(ch=>{
+        const li = document.createElement("li"); li.textContent = "✅ " + ch.nom + " ";
+        if (ch.lien){ const a=document.createElement("a"); a.href=ch.lien; a.target="_blank"; a.rel="noopener"; a.textContent="▶ écouter"; li.appendChild(a); }
+        T.appendChild(li);
+      });
+      if (etat.n >= b.chansons.length){
+        box.classList.add("fini");
+        const li = document.createElement("li"); li.style.marginTop="14px"; li.style.fontWeight="600"; li.textContent = b.bravo; T.appendChild(li);
+        return;
+      }
+      const ch = b.chansons[etat.n];
+      N.textContent = "Chanson " + (etat.n+1) + " sur " + b.chansons.length;
+      I.innerHTML = "";
+      ch.indices.slice(0, etat.vus).forEach(t=>{ const li=document.createElement("li"); li.textContent = t; I.appendChild(li); });
+    };
+    const ok = ()=>{
+      const v = normTxt(inp.value); if (!v) return;
+      const ch = b.chansons[etat.n];
+      if (ch.reponses.some(r => proche(v, normTxt(r)))){
+        etat.n++; etat.vus = 1; R.textContent = "Bien joué ! 🎶"; inp.value = "";
+      } else {
+        if (etat.vus < ch.indices.length){ etat.vus++; R.textContent = "Non… voici un indice de plus 👇"; }
+        else R.textContent = "Toujours pas… tu as tous les indices 😏";
+        inp.select();
+      }
+      sauve(); rendu();
+    };
+    document.getElementById("mBtOk").onclick = ok;
+    inp.onkeydown = e=>{ if(e.key==="Enter") ok(); };
+    rendu();
   }
   function piecesObtenues(){
     if (typeof PUZZLE==="undefined") return [];
@@ -282,7 +351,7 @@
     b.hidden = n === 0; b.textContent = "🧩 Mon puzzle (" + n + "/9)";
   }
   document.getElementById("monPuzzle").onclick = ()=>{
-    ["mImg","mLien","mDev","mDevPrix","mTaq","mRevBtn","mRev"].forEach(id=>document.getElementById(id).hidden=true);
+    ["mImg","mLien","mDev","mDevPrix","mTaq","mBt","mRevBtn","mRev"].forEach(id=>document.getElementById(id).hidden=true);
     document.querySelectorAll(".carte img.extra").forEach(e=>e.remove());
     document.getElementById("mJour").textContent = "";
     document.getElementById("mTitre").textContent = "Mon puzzle";
