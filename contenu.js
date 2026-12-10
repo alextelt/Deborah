@@ -56,6 +56,18 @@ const JOURS = {
         { apres: 3, texte: "Les Aztèques me buvaient bien avant Noël." },
         { apres: 5, texte: "On me croque carré par carré." },
         { apres: 7, texte: "Noir, au lait ou blanc… choisis ton camp." },
+        {
+          nom: "Last Resort (Reimagined) — Falling In Reverse",
+          reponses: ["Last Resort", "Falling in Reverse", "Ronnie Radke", "Papa Roach"],
+          lien: "",
+          indices: [
+            "Un chanteur au look atypique.",
+            "Le titre de la chanson partage un mot avec le nom d'un parc d'attractions.",
+            "Une musique à tomber… à l'envers.",
+            "Tu adores cette musique.",
+            "THIS IS THE LAST…",
+          ],
+        },
       ],
       bravo: "Bravo ! Ton cadeau du jour : une tablette de chocolat. 🍫 Viens la réclamer !",
     },
