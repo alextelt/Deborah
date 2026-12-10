@@ -71,7 +71,10 @@ const JOURS = {
   },
   8:  { titre: "", texte: "" },
   9:  { titre: "", texte: "" },
-  10: { titre: "", texte: "" },
+  10: {
+    titre: "Bon pour un film de Noël 🎬",
+    texte: "Aujourd'hui, c'est toi qui choisis !\n\nCe bon te donne le droit de choisir LE film de Noël de ton choix, même le plus niais, même celui que j'ai déjà vu dix fois.\n\nJe le regarde avec toi, sous le plaid, sans râler. Promis. 🎄",
+  },
   11: { titre: "", texte: "" },
   12: { titre: "", texte: "" },
   13: { titre: "", texte: "" },
