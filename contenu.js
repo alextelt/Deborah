@@ -130,7 +130,8 @@ const JOURS = {
     texte: "Ton cadeau du jour est derrière ce bouton. Il suffit de cliquer dessus… facile, non ?",
     fuyant: {
       bouton: "Ouvre ton cadeau 🎁",
-      essais: 10,
+      essais: 20,
+      fausses: [7, 14],
       bravo: "Bravo, tu m'as eu ! 🎉\n(cadeau à définir)",
     },
   },
