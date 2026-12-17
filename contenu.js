@@ -165,7 +165,7 @@ const JOURS = {
         { q: "Qui a fait le premier pas ?", r: "moi" },
         { q: "Qui chante le plus faux sous la douche ?", r: "elle", c: "(Moi, je ne chante pas sous la douche 😇)" },
       ],
-      bravo: "(cadeau à définir)",
+      bravo: "Viens me dire où tu n'es pas d'accord 😉",
     },
   },
   19: { titre: "", texte: "" },
