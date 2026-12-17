@@ -170,10 +170,17 @@ const JOURS = {
   },
   19: { titre: "", texte: "" },
   20: { titre: "", texte: "" },
-  21: { titre: "", texte: "" },
+  21: {
+    titre: "Surprise ! 🎁",
+    texte: "Pas de jeu aujourd'hui…\nUne surprise t'attend. Viens la chercher auprès de moi ! 😘",
+  },
   22: { titre: "", texte: "" },
   23: { titre: "", texte: "" },
-  24: { titre: "Joyeux Noël", texte: "(à remplir)" },
+  24: {
+    titre: "Joyeux Noël 🎄",
+    texte: "Il ne te manque plus qu'une pièce…\nMais elle est sous clé. Viens me voir pour obtenir le code. 🔐",
+    code: { fichier: "p/final.json", question: "Le code secret :" },
+  },
 };
 
 // Exemple complet :
@@ -197,5 +204,5 @@ const PUZZLE = {
   20: [5, "p/664bbfd548a2.jpg"],
   22: [7, "p/3d58dab3e893.jpg"],
   23: [1, "p/06ce65100159.jpg"],
-  24: [4, "p/4114b5b71ec3.jpg"],
+  24: [4, "code"],
 };

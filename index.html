@@ -115,6 +115,13 @@
   .qui .qsuite{margin-top:10px;background:var(--brique);color:#fff;border:none;border-radius:999px;padding:9px 20px;font:inherit;font-weight:600;cursor:pointer}
   .qui .qfin{font-weight:600;color:var(--sapin);white-space:pre-line}
   .qui.fini .bnum,.qui.fini .qq,.qui.fini .qb,.qui.fini .qr,.qui.fini .qsuite{display:none}
+  .code{margin-top:18px;padding:16px;border:1px solid #d9c9ad;border-radius:12px;text-align:center}
+  .code .cq{font-weight:600;margin-bottom:10px}
+  .code .dl{display:flex;gap:8px;justify-content:center}
+  .code input{width:170px;padding:10px;border:1px solid #bfae90;border-radius:8px;font:700 1.2rem 'DM Sans',sans-serif;letter-spacing:.15em;text-align:center;background:#fff}
+  .code button{background:var(--brique);color:#fff;border:none;border-radius:8px;padding:9px 16px;font:inherit;font-weight:600;cursor:pointer}
+  .code .cr{margin-top:10px;font-weight:600;min-height:1.4em;color:var(--brique)}
+  .carte .secret{margin-top:18px;text-align:center;font-family:Fraunces,serif;font-size:1.6rem;color:var(--brique);animation:apparait 1s}
   .puzzle{margin-top:18px}
   .pgrille{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;max-width:330px;margin:0 auto;background:#d9c9ad;padding:3px;border-radius:12px}
   .pgrille.complet{gap:0;padding:0;background:none;border-radius:12px;overflow:hidden;box-shadow:0 6px 24px rgba(0,0,0,.25)}
@@ -175,6 +182,12 @@
       <button class="qsuite" id="mQnS" hidden>Suivante →</button>
       <p class="qfin" id="mQnF"></p>
     </div>
+    <div class="code" id="mCo" hidden>
+      <p class="cq" id="mCoQ"></p>
+      <div class="dl"><input type="text" inputmode="numeric" autocomplete="off" id="mCoIn" placeholder="Code secret"><button id="mCoOk">Valider</button></div>
+      <p class="cr" id="mCoR"></p>
+    </div>
+    <p class="secret" id="mSec" hidden></p>
     <div class="puzzle" id="mPuz" hidden><div class="pgrille" id="mPuzG"></div><p class="pinfo" id="mPuzI"></p></div>
     <button class="btn2" id="mRevBtn" hidden></button>
     <p class="revele" id="mRev" hidden></p>
@@ -310,6 +323,8 @@
     const pz = document.getElementById("mPuz");
     pz.hidden = !(typeof PUZZLE!=="undefined" && PUZZLE[j]);
     if (!pz.hidden) dessinePuzzle(j);
+    document.getElementById("mSec").hidden = true;
+    if (c.code) codeSecret(c.code, j); else document.getElementById("mCo").hidden = true;
     const tq = document.getElementById("mTaq");
     tq.hidden = !c.taquin;
     if (c.taquin) taquin(c.taquin, j);
@@ -512,9 +527,37 @@
     inp.onkeydown = e=>{ if(e.key==="Enter") ok(); };
     rendu();
   }
+  function secretDe(j){ try { return JSON.parse(localStorage.getItem("avent-secret-"+ANNEE+"-"+j)); } catch(e){ return null; } }
+  async function dechiffre(code, c){
+    const u = b => Uint8Array.from(atob(b), x => x.charCodeAt(0));
+    const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(code), "PBKDF2", false, ["deriveKey"]);
+    const key = await crypto.subtle.deriveKey({name:"PBKDF2", salt:u(c.salt), iterations:c.it, hash:"SHA-256"}, base, {name:"AES-GCM", length:256}, false, ["decrypt"]);
+    const out = await crypto.subtle.decrypt({name:"AES-GCM", iv:u(c.iv)}, key, u(c.data));
+    return JSON.parse(new TextDecoder().decode(out));
+  }
+  function codeSecret(cs, j){
+    const box = document.getElementById("mCo"), inp = document.getElementById("mCoIn"), R = document.getElementById("mCoR"), sec = document.getElementById("mSec");
+    const montreSecret = p => { box.hidden = true; sec.textContent = p.texte; sec.hidden = false; document.getElementById("mPuz").hidden = false; dessinePuzzle(j); };
+    const deja = secretDe(j);
+    if (deja){ montreSecret(deja); return; }
+    box.hidden = false; sec.hidden = true; R.textContent = ""; inp.value = "";
+    document.getElementById("mCoQ").textContent = cs.question || "Entre le code secret :";
+    const ok = async ()=>{
+      const v = inp.value.replace(/\s/g,""); if (!v) return;
+      R.style.color = "var(--sapin)"; R.textContent = "Vérification…";
+      try {
+        const c = await fetch(cs.fichier).then(r=>r.json());
+        const p = await dechiffre(v, c);
+        try { localStorage.setItem("avent-secret-"+ANNEE+"-"+j, JSON.stringify(p)); } catch(e){}
+        montreSecret(p);
+      } catch(e){ R.style.color = "var(--brique)"; R.textContent = "Mauvais code… 🔒"; inp.select(); }
+    };
+    document.getElementById("mCoOk").onclick = ok;
+    inp.onkeydown = e=>{ if(e.key==="Enter") ok(); };
+  }
   function piecesObtenues(){
     if (typeof PUZZLE==="undefined") return [];
-    return Object.keys(PUZZLE).map(Number).filter(d => ouvrable(d) && vus.includes(d));
+    return Object.keys(PUZZLE).map(Number).filter(d => ouvrable(d) && vus.includes(d) && (PUZZLE[d][1] !== "code" || secretDe(d)));
   }
   function dessinePuzzle(jourNouveau){
     const G = document.getElementById("mPuzG"), I = document.getElementById("mPuzI");
@@ -524,7 +567,7 @@
     for (let k=0;k<9;k++){
       const e = document.createElement("div"); e.className = "pcase";
       if (parCase[k] !== undefined){
-        const im = document.createElement("img"); im.src = PUZZLE[parCase[k]][1]; im.alt = "";
+        const d = parCase[k], im = document.createElement("img"); im.src = PUZZLE[d][1] === "code" ? secretDe(d).img : PUZZLE[d][1]; im.alt = "";
         e.appendChild(im); if (parCase[k] === jourNouveau) e.classList.add("nouvelle");
       } else e.textContent = "?";
       G.appendChild(e);
@@ -539,7 +582,7 @@
     b.hidden = n === 0; b.textContent = "🧩 Mon puzzle (" + n + "/9)";
   }
   document.getElementById("monPuzzle").onclick = ()=>{
-    ["mImg","mLien","mDev","mDevPrix","mTaq","mBt","mFu","mAt","mQn","mRevBtn","mRev"].forEach(id=>document.getElementById(id).hidden=true);
+    ["mImg","mLien","mDev","mDevPrix","mTaq","mBt","mFu","mAt","mQn","mCo","mSec","mRevBtn","mRev"].forEach(id=>document.getElementById(id).hidden=true);
     document.querySelectorAll(".carte img.extra").forEach(e=>e.remove());
     document.getElementById("mJour").textContent = "";
     document.getElementById("mTitre").textContent = "Mon puzzle";
