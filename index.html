@@ -104,6 +104,17 @@
   .azone canvas{display:block;width:100%;height:380px}
   .ago{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--or);color:var(--nuit);border:none;border-radius:999px;padding:12px 26px;font:inherit;font-weight:700;font-size:1.1rem;cursor:pointer}
   .ares{margin-top:12px;font-weight:600;color:var(--sapin);white-space:pre-line;text-align:center}
+  .qui{margin-top:18px;padding:16px;border:1px solid #d9c9ad;border-radius:12px;text-align:center}
+  .qui .bnum{font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:var(--brique);font-weight:600}
+  .qui .qq{font-family:Fraunces,serif;font-size:1.3rem;margin:10px 0 14px;color:var(--sapin);line-height:1.3}
+  .qui .qb{display:flex;gap:10px;justify-content:center}
+  .qui .qb button{flex:1;max-width:160px;padding:14px 10px;border-radius:12px;border:2px solid var(--sapin);background:#fff;color:var(--sapin);font:inherit;font-weight:700;font-size:1.05rem;cursor:pointer}
+  .qui .qb button.choisi{background:var(--sapin);color:var(--creme)}
+  .qui .qb button:disabled{cursor:default}
+  .qui .qr{min-height:1.4em;margin-top:12px;font-weight:600;white-space:pre-line}
+  .qui .qsuite{margin-top:10px;background:var(--brique);color:#fff;border:none;border-radius:999px;padding:9px 20px;font:inherit;font-weight:600;cursor:pointer}
+  .qui .qfin{font-weight:600;color:var(--sapin);white-space:pre-line}
+  .qui.fini .bnum,.qui.fini .qq,.qui.fini .qb,.qui.fini .qr,.qui.fini .qsuite{display:none}
   .puzzle{margin-top:18px}
   .pgrille{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;max-width:330px;margin:0 auto;background:#d9c9ad;padding:3px;border-radius:12px}
   .pgrille.complet{gap:0;padding:0;background:none;border-radius:12px;overflow:hidden;box-shadow:0 6px 24px rgba(0,0,0,.25)}
@@ -155,6 +166,14 @@
     <div class="attrape" id="mAt" hidden>
       <div class="azone"><canvas id="mAtC"></canvas><button class="ago" id="mAtGo">Jouer ▶</button></div>
       <p class="ares" id="mAtR"></p>
+    </div>
+    <div class="qui" id="mQn" hidden>
+      <p class="bnum" id="mQnN"></p>
+      <p class="qq" id="mQnQ"></p>
+      <div class="qb"><button id="mQnA"></button><button id="mQnB"></button></div>
+      <p class="qr" id="mQnR"></p>
+      <button class="qsuite" id="mQnS" hidden>Suivante →</button>
+      <p class="qfin" id="mQnF"></p>
     </div>
     <div class="puzzle" id="mPuz" hidden><div class="pgrille" id="mPuzG"></div><p class="pinfo" id="mPuzI"></p></div>
     <button class="btn2" id="mRevBtn" hidden></button>
@@ -275,6 +294,9 @@
         inp.onkeydown = e=>{ if(e.key==="Enter") ok(); };
       }
     } else dv.hidden = true;
+    const qn = document.getElementById("mQn");
+    qn.hidden = !c.quinous;
+    if (c.quinous) quiNous(c.quinous, j);
     const at = document.getElementById("mAt");
     if (window.stopAttrape) window.stopAttrape();
     at.hidden = !c.attrape;
@@ -306,6 +328,44 @@
     let p = Array.from({length:n+1},(_,i)=>i);
     for (let i=1;i<=m;i++){ const q=[i]; for(let k=1;k<=n;k++) q[k]=Math.min(p[k]+1,q[k-1]+1,p[k-1]+(a[i-1]===b[k-1]?0:1)); p=q; }
     return p[n] <= Math.floor(n/6);
+  }
+  function quiNous(q, j){
+    const box = document.getElementById("mQn"), N = document.getElementById("mQnN"), Q = document.getElementById("mQnQ"),
+          A = document.getElementById("mQnA"), B = document.getElementById("mQnB"), R = document.getElementById("mQnR"),
+          S = document.getElementById("mQnS"), F = document.getElementById("mQnF"), cle = "avent-qui-"+ANNEE+"-"+j;
+    const noms = q.noms || ["Alexis","Débo"]; // [moi, elle]
+    let etat = {i:0, score:0}; try { etat = JSON.parse(localStorage.getItem(cle)) || etat; } catch(e){}
+    const sauve = ()=>{ try{ localStorage.setItem(cle, JSON.stringify(etat)); }catch(e){} };
+    A.textContent = noms[0]; B.textContent = noms[1];
+    const fin = ()=>{
+      box.classList.add("fini");
+      const n = q.questions.length, sc = etat.score;
+      let t = "Score : " + sc + " / " + n + "\n";
+      t += sc === n ? (q.parfait || "Parfait, tu me connais par cœur ! 😍") : sc >= n*0.7 ? (q.bien || "Pas mal du tout ! 😄") : (q.bof || "Hmm… il va falloir réviser 😜");
+      if (q.bravo) t += "\n\n" + q.bravo;
+      F.textContent = t;
+    };
+    const montre = ()=>{
+      box.classList.remove("fini"); F.textContent = "";
+      if (etat.i >= q.questions.length) return fin();
+      const qu = q.questions[etat.i];
+      N.textContent = "Question " + (etat.i+1) + " sur " + q.questions.length;
+      Q.textContent = qu.q; R.textContent = ""; S.hidden = true;
+      [A,B].forEach(b=>{ b.disabled = false; b.classList.remove("choisi"); });
+    };
+    const repond = (qui, btn)=>{
+      const qu = q.questions[etat.i], bon = qu.r === qui;
+      [A,B].forEach(b=>b.disabled = true); btn.classList.add("choisi");
+      if (bon) etat.score++;
+      R.style.color = bon ? "var(--sapin)" : "var(--brique)";
+      R.textContent = (bon ? "✅ Pareil que moi !" : "❌ Moi j'ai répondu : " + (qui === "moi" ? noms[1] : noms[0])) + (qu.c ? "\n" + qu.c : "");
+      etat.i++; sauve();
+      S.hidden = false; S.textContent = etat.i >= q.questions.length ? "Voir mon score →" : "Suivante →";
+    };
+    A.onclick = ()=>repond("moi", A);
+    B.onclick = ()=>repond("elle", B);
+    S.onclick = montre;
+    montre();
   }
   function attrape(a, j){
     const cv = document.getElementById("mAtC"), go = document.getElementById("mAtGo"), R = document.getElementById("mAtR");
@@ -479,7 +539,7 @@
     b.hidden = n === 0; b.textContent = "🧩 Mon puzzle (" + n + "/9)";
   }
   document.getElementById("monPuzzle").onclick = ()=>{
-    ["mImg","mLien","mDev","mDevPrix","mTaq","mBt","mFu","mAt","mRevBtn","mRev"].forEach(id=>document.getElementById(id).hidden=true);
+    ["mImg","mLien","mDev","mDevPrix","mTaq","mBt","mFu","mAt","mQn","mRevBtn","mRev"].forEach(id=>document.getElementById(id).hidden=true);
     document.querySelectorAll(".carte img.extra").forEach(e=>e.remove());
     document.getElementById("mJour").textContent = "";
     document.getElementById("mTitre").textContent = "Mon puzzle";
